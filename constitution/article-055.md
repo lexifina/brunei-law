@@ -1,6 +1,6 @@
 # Article 55. Prorogation and dissolution
 
-PART 7 LEGISLATION AND PROCEDURE IN THE LEGISLATIVE COUNCIL
+Part VII. Legislation and Procedure in the Legislative Council
 
 (1) His Majesty the Sultan and Yang Di-Pertuan may at any time, by Proclamation published in the Gazette, prorogue or dissolve the Legislative Council.
 

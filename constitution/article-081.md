@@ -1,6 +1,8 @@
 # Article 81. Attorney General and his functions
 
-PART 11 MISCELLANEOUS
+Part XI. Miscellaneous
+
+[S 65/04]
 
 (1) There shall be an Attorney General who shall be appointed by His Majesty the Sultan and Yang Di-Pertuan by notification published in the Gazette.
 

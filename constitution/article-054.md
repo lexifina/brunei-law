@@ -1,5 +1,7 @@
 # Article 54. Right of His Majesty to address Legislative Council
 
-PART 7 LEGISLATION AND PROCEDURE IN THE LEGISLATIVE COUNCIL
+Part VII. Legislation and Procedure in the Legislative Council
+
+[S 65/04]
 
 His Majesty the Sultan and Yang Di-Pertuan shall have the right to address the Legislative Council at any time upon any matter.

@@ -1,5 +1,5 @@
 # Article 78
 
-PART 9 PUBLIC SERVICE
+Part IX. Public Service
 
-No Articles.
+Repealed.

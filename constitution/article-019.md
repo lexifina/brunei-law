@@ -1,6 +1,8 @@
 # Article 19. His Majesty not bound to act in accordance with the advice of Council of Ministers
 
-PART 5 COUNCIL OF MINISTERS
+Part V. Council of Ministers
+
+[S 65/04]
 
 (1) His Majesty the Sultan and Yang Di-Pertuan is not bound to act in accordance with the advice of the Council of Ministers, but in any such case, he shall record in writing, for inclusion in the minutes, the reasons for his decision.
 
