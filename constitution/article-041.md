@@ -1,6 +1,8 @@
 # Article 41. Publication of Bills
 
-PART 7 LEGISLATION AND PROCEDURE IN THE LEGISLATIVE COUNCIL
+Part VII. Legislation and Procedure in the Legislative Council
+
+[S 65/04]
 
 (1) Save in a case of urgency to be certified in writing by His Majesty the Sultan and Yang Di-Pertuan, every Bill shall be published in the Gazette.
 

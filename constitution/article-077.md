@@ -1,5 +1,5 @@
 # Article 77
 
-PART 9 PUBLIC SERVICE
+Part IX. Public Service
 
-—
+Repealed.

@@ -1,6 +1,8 @@
 # Article 83A. Saving of Acts, Proclamations and Orders
 
-PART 11 MISCELLANEOUS
+Part XI. Miscellaneous
+
+[S 65/04]
 
 (1) It is hereby declared for the avoidance of doubt that every existing law including —
 

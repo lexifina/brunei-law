@@ -1,5 +1,7 @@
 # Article 28
 
-PART 6 LEGISLATIVE COUNCIL
+Part VI. Legislative Council
 
 Repealed.
+
+[S 65/04]

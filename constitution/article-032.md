@@ -1,6 +1,8 @@
 # Article 32. Decisions of questions as to membership of Legislative Council
 
-PART 6 LEGISLATIVE COUNCIL
+Part VI. Legislative Council
+
+[S 65/04]
 
 His Majesty the Sultan and Yang Di-Pertuan shall have exclusive jurisdiction to determine any question on whether —
 
