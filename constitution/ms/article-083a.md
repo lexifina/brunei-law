@@ -1,0 +1,11 @@
+# Perkara 83A. Perkecualian Akta-Akta, Pemasyhuran-Pemasyhuran dan Perintah- Perintah
+
+BAHAGIAN XI RAMPAIAN
+
+83A. (1) Adalah dengan ini diisytiharkan bagi mengelakkan kewahaman bahawa setiap undang-undang yang ada termasuk —
+
+(a) tiap-tiap satu Pemasyhuran Darurat yang mengisytiharkan suatu keadaan Darurat di dalam Negara Brunei Darussalam yang dibuat di bawah Perkara 83, bermula dengan Pemasyhuran Darurat yang dibuat pada 12hb Disember 1962 dan selepas itu tiap-tiap 2 tahun dan berakhir dengan Pemasyhuran Darurat yang dibuat pada 16 haribulan Muharram Tahun Hijrah 1425 bersamaan dengan 8 haribulan Mac 2004; dan
+
+(b) tiap-tiap satu Perintah, Surat Perintah, Akta, Undang- Undang atau undang-undang bertulis lain yang dibuat di bawah Perkara 83 sepanjang tempoh darurat yang tersebut itu, hendaklah dianggap telah diluluskan atau diperbuat dengan sahnya, untuk berkuatkuasa sepenuhnya dan mempunyai kuatkuasa sepenuhnya mulai dari tarikh Pemasyhuran, Perintah, Surat Perintah, Akta, Undang-Undang atau undang-undang bertulis lain itu diisytiharkan atau dibuat meskipun Pemasyhuran, Perintah, Surat Perintah, Akta, Undang-Undang atau undang­ undang bertulis lain itu berlawanan dengan mana-mana peruntukan Perlembagaan ini; dan Pemasyhuran, Perintah, Surat Perintah, Akta, Undang-Undang atau undang-undang bertulis lain itu yang disebut dalam perenggan-perenggan (a) dan (b) hendaklah dianggap telah sempurna dibentangkan di hadapan dan diluluskan oleh Majlis Mesyuarat Negara menurut Fasal (7) Perkara 83.
+
+(2) Pada tamatnya tempoh 6 bulan bermula dari tarikh suatu Pemasyhuran Darurat yang dibuat selepas 16 haribulan Muharram Tahun Hijrah 1425 bersamaan dengan 8 haribulan Mac 2004 terhenti daripada berkuatkuasa, sebarang Pemasyhuran, Perintah, Surat Perintah, Akta, Undang-Undang atau undang-undang bertulis lain yang dibuat di bawah Perkara 83 sepanjang tempoh darurat yang tersebut itu dan, setakat mana ia tidak mungkin dibuat dengan sahnya jika tidak kerana Perkara 83, sebarang Pemasyhuran, Perintah, Surat Perintah, Akta, Undang-Undang atau undang­ undang bertulis lain yang dibuat ketika Pemasyhuran itu berkuatkuasa, hendaklah terhenti daripada berkuatkuasa kecuali tentang perkara-perkara yang dilakukan atau ditinggalkan daripada dilakukan sebelum tamatnya tempoh tersebut.

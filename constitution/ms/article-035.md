@@ -1,0 +1,7 @@
+# Perkara 35
+
+BAHAGIAN VI MAJLIS MESYUARAT NEGARA
+
+35. Dimansuhkan.
+
+[S 65/04]

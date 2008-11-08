@@ -1,0 +1,7 @@
+# Perkara 36
+
+BAHAGIAN VI MAJLIS MESYUARAT NEGARA
+
+36. Dimansuhkan.
+
+[S 65/04]

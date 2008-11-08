@@ -1,0 +1,5 @@
+# Perkara 13
+
+BAHAGIAN V MAJLIS MESYUARAT MENTERI-MENTERI
+
+13. Dimansuhkan.
