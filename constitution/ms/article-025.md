@@ -1,0 +1,5 @@
+# Perkara 25
+
+BAHAGIAN VI MAJLIS MESYUARAT NEGARA
+
+25. Dimansuhkan. [S 65/04]

@@ -1,0 +1,7 @@
+# Perkara 28
+
+BAHAGIAN VI MAJLIS MESYUARAT NEGARA
+
+28. Dimansuhkan.
+
+[S 65/04]

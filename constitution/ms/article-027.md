@@ -1,0 +1,5 @@
+# Perkara 27
+
+BAHAGIAN VI MAJLIS MESYUARAT NEGARA
+
+27. Dimansuhkan.

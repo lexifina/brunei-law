@@ -1,0 +1,5 @@
+# Perkara 26
+
+BAHAGIAN VI MAJLIS MESYUARAT NEGARA
+
+26. Dimansuhkan. [S 65/04]
