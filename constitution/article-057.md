@@ -1,8 +1,6 @@
 # Article 57. Civil List of His Majesty, His Consort and the Royal Family
 
-Part VIII. Finance
-
-[S 65/04]
+PART 8 FINANCE
 
 (1) There shall be provided by law a Civil List making provision for His Majesty the Sultan and Yang Di-Pertuan, His Consort and other members of the Royal Family, which Civil List shall be a charge on the Consolidated Fund.
 

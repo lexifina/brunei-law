@@ -1,9 +1,11 @@
 # Constitution of Brunei Darussalam
 
-The Constitution of 29 September 1959 as it stood on 8 November 2008: the up-to-date reprint authorised that day under Article 87(1), "incorporating therein all amendments in force at the date of this authorisation".
+The Constitution of 29 September 1959 as in force today: the Revised Edition 2022 (Laws of Brunei, Constitutional Matters I, B.L.R.O. 2/2022), which carries the amendments up to the Constitution of Brunei Darussalam (Amendment) Order, 2021 (S 22/2021, in force 4 September 2021).
 
-One file per Article (`article-001.md`, `article-003a.md`, ...), plus `preamble.md`, `schedule-1.md` to `schedule-3.md` and `confirmation.md`. Notes such as `[S 65/04]` are the reprint's own references to the amending instruments; footnotes marked `*` are the reprint's notes on provisions suspended by the Constitution of Brunei Darussalam (Suspension) Order, 2006.
+One file per Article of the edition's Arrangement of Articles (`article-001.md`, `article-003a.md`, ...), with its Part heading, plus `preamble.md` (commencement, invocation and preamble), `schedule-1.md` to `schedule-3.md` and `confirmation.md`. Notes such as `[S 22/2021]` are the edition's own references to the amending instruments; text marked `*` is footnoted in the edition.
 
-Source: the English text of the bilingual reprint (Malay pages left out), from a secondary copy published by WIPO Lex: https://www.wipo.int/wipolex/en/legislation/details/7797 (PDF https://wipolex-res.wipo.int/edocs/lexdocs/laws/en/bn/bn016en.pdf). Text layer: the publisher's PDF text, as found (no OCR by Lexifina).
+Official text from the Attorney General's Chambers (agc.gov.bn), retrieved 2026-12-10:
 
-Commencement of the 1959 Constitution, as the reprint gives it: 29 September 1959 for Parts I, II, III, X, XI and XII (S 105/59); 18 October 1959 for Parts IV to VII (S 120/59); 1 January 1960 for Part VIII (S 155/59); 1 January 1962 for Part IX (S 108/62).
+- Revised Edition 2022: <https://www.agc.gov.bn/wp-content/uploads/2026/07/CONST.-I-2022-ED-CONSTITUTION-OF-BRUNEI-DARUSSALAM.pdf>, sha256 `8225b0c1829901f8448c6ef8732648dfa120f49bf6f33f62bb0f969c4bf4b748`
+
+Rebuilt by `tools/constitution/append.py`.

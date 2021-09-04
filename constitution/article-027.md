@@ -1,5 +1,5 @@
 # Article 27
 
-Part VI. Legislative Council
+PART 6 LEGISLATIVE COUNCIL
 
-Repealed.
+No Article.
