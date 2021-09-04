@@ -1,7 +1,5 @@
 # Article 25
 
-Part VI. Legislative Council
+PART 6 LEGISLATIVE COUNCIL
 
 Repealed.
-
-[S 65/04]

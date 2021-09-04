@@ -1,8 +1,6 @@
 # Article 45. Assent to Bills
 
-Part VII. Legislation and Procedure in the Legislative Council
-
-[S 65/04]
+PART 7 LEGISLATION AND PROCEDURE IN THE LEGISLATIVE COUNCIL
 
 (1) When any Bill has been passed by the Legislative Council, such Bill shall only become law either in the form in which it was passed or with such amendments as His Majesty the Sultan and Yang Di-Pertuan shall think fit, if His Majesty the Sultan and Yang Di-Pertuan assents to, signs and seals the Bill with the State Seal.
 

@@ -1,12 +1,8 @@
-# Article 3. observance
+# Article 3. Official religion of Brunei Darussalam and religious observance
 
-Part II. Religion and Adat Istiadat
+PART 2 RELIGION AND ADAT ISTIADAT
 
-[S 32/04; S 65/04]
-
-(1) The official religion of Brunei Darussalam shall be the Islamic Religion:
-
-Provided that all other religions may be practised in peace and harmony by the persons professing them.
+(1) The official religion of Brunei Darussalam shall be the Islamic Religion: Provided that all other religions may be practised in peace and harmony by the persons professing them.
 
 (2) The Head of the official religion of Brunei Darussalam shall be His Majesty the Sultan and Yang Di-Pertuan.
 

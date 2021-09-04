@@ -1,8 +1,6 @@
 # Article 42. Description of Bills, motions and petitions not to proceed without approval
 
-Part VII. Legislation and Procedure in the Legislative Council
-
-[S 65/04]
+PART 7 LEGISLATION AND PROCEDURE IN THE LEGISLATIVE COUNCIL
 
 (1) Except with the prior approval of His Majesty the Sultan and Yang Di-Pertuan, a Member of the Legislative Council shall not introduce or propose, and the Legislative Council shall not proceed upon, any Bill, any amendment to any Bill, or any motion, petition or business which, in the opinion of His Majesty the Sultan and Yang Di-Pertuan, falls within any of the following classes —
 
