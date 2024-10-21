@@ -1,5 +1,5 @@
 # Article 13
 
-Part V. Council of Ministers
+PART 5 COUNCIL OF MINISTERS
 
-Repealed.
+No Article.

@@ -10,3 +10,5 @@ Official text from the Attorney General's Chambers (agc.gov.bn), retrieved 2026-
 - S 42/2024 (Gazette of 26 October 2024): <https://www.agc.gov.bn//wp-content/uploads/2026/07/S-42-2024-CONSTITUTION-OF-BRUNEI-DARUSALAM-AMENDMENT-ORDER-2024.pdf>, sha256 `3f79c6eaddf7b6524d8df3bde8e790f429fad0c0775a47225b891c5102f80a60`
 
 Rebuilt by `tools/constitution/append.py`.
+
+Earlier version added to the history: the Revised Edition 2004 (in force as printed on 29 September 2004), from <https://www.agc.gov.bn/wp-content/uploads/2026/07/CONST.-I-2004-ED-CONSTITUTION-OF-BRUNEI-DARUSSALAM.pdf>, sha256 `1218d40d04cd51c02ffc0099bc06463d2aeda0906dffdd2a98ac86004f4ffbda`; it is the 2008 reprint without the 2006 amendments (S 14/06, S 15/06). The 1959 original and the 1984 edition are not included: the 1959 Gazette text is not published online, and the 1984 edition prints no date.

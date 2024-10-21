@@ -1,8 +1,6 @@
 # Article 82. Official language
 
-Part XI. Miscellaneous
-
-[S 65/04]
+PART 11 MISCELLANEOUS
 
 (1) The official language of Brunei Darussalam shall be the Malay language.
 

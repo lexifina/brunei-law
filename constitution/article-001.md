@@ -1,5 +1,5 @@
 # Article 1. Citation
 
-Part I. Preliminary
+PART 1 PRELIMINARY
 
 This Constitution may be cited as the Constitution of Brunei Darussalam.
