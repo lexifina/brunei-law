@@ -12,9 +12,11 @@ PART 4 PRIVY COUNCIL
 
 *As at the time of this Reprint, His Majesty the Sultan and Yang Di-Pertuan has, pursuant to the Constitution of Brunei Darussalam (Suspension) Order, 2006 (S 15/2006), conferred on the Privy Council the function to advise His Majesty in connection with the exercise of His Majesty’s powers under Clause (1) of Article 9 of the Constitution of Brunei Darussalam.
 
-(1A) Save for His Majesty the Sultan and Yang Di-Pertuan, the lawful Successor declared under subsection (2) of section 3 of the Succession and Regency Proclamation, 1959, the Deputy Sultan and the Regent, any Member of the Privy Council who is a person of the blood of the Sultans of Brunei Darussalam shall not attend or in any way participate in any meeting or part of the meeting dealing with any issue or matter involving, arising from, relating to, or in connection with, succession or of the provisions of any written law or custom relating to succession including, but not limited to, any matter relating to the receipt of the declarations referred to in subsection (1) of section 12 of the Succession and Regency Proclamation, 1959, and the appointment of the Council of Regency under the Succession and Regency Proclamation, 1959.
+(1A) Save for His Majesty the Sultan and Yang Di-Pertuan, any Member of the Privy Council who is a person of the blood of the Sultans of Brunei Darussalam shall not attend or in any way participate in any meeting or part of the meeting dealing with any issue or matter involving, arising from, relating to, or in connection with, succession or of the provisions of any written law or custom relating to succession including, but not limited to, any matter relating to the receipt of the declarations referred to in subsection (1) of section 12 of the Succession and Regency Proclamation, 1959, and the appointment of the Council of Regency under the Succession and Regency Proclamation, 1959.
 
 [S 22/2021]
+
+[S 42/2024]
 
 (2) Minutes shall be kept of all proceedings of the Privy Council.
 

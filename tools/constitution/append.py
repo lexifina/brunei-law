@@ -1,0 +1,362 @@
+"""Brings the Constitution of Brunei Darussalam in the brunei-law repository up to date, as two new commits on top of
+main (append-only; the working tree is never checked out).
+
+    python -X utf8 tools/constitution/append.py --repo DIR --src DIR [--date ISO] [--dry-run]
+
+What it does:
+
+1. Reads from --src (downloads them from agc.gov.bn, the Attorney General's Chambers, when missing) and checks
+   their sha256 (SOURCES below):
+   - the Revised Edition 2022 of the Constitution (Laws of Brunei, Constitutional Matters I, B.L.R.O. 2/2022), the
+     1959 Constitution as amended up to the Constitution of Brunei Darussalam (Amendment) Order, 2021 (S 22/2021,
+     in force 4 September 2021);
+   - the Constitution of Brunei Darussalam (Amendment) Order, 2024 (S 42/2024, made and in force 21 October 2024,
+     Gazette of 26 October 2024), which amends Articles 2, 6, 7 and 8 (the Deputy Sultan, the new Interim Period,
+     and the summoning of and presiding in the Privy Council).
+2. Extracts the Revised Edition's text with `pdftotext` (poppler), drops the running page headers, and splits it into
+   the repository's files: preamble.md (commencement, invocation and preamble), article-NNN.md (one per Article of
+   the Arrangement of Articles, with the Part heading), schedule-1.md to schedule-3.md and confirmation.md. Clauses,
+   paragraphs, definitions and the edition's notes ([S 22/2021], ...) are set as separate paragraphs. Check: the
+   files, joined, equal the edition's text after whitespace normalisation.
+3. Applies S 42/2024 to Articles 2, 6, 7 and 8. Its scanned Gazette text has OCR slips in the paragraph letters
+   ("fa}" for "(a)"); the wording substituted below was checked against it word for word.
+4. Commits, oldest first: the Revised Edition 2022 (as in force from 4 September 2021) and S 42/2024 (21 October
+   2024, with this script and constitution/README.md). Authors are the instruments, with addresses that cannot
+   exist; author dates are noon Brunei time (UTC+8) on the in-force day. Committer: Lexifina
+   <brunei-law@lexifina.com> at --date (default now), one second apart. main is moved locally; nothing is pushed.
+
+Only the Python standard library is used (plus git and pdftotext).
+"""
+import argparse
+import datetime as dt
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+ED_URL = 'https://www.agc.gov.bn/wp-content/uploads/2026/07/CONST.-I-2022-ED-CONSTITUTION-OF-BRUNEI-DARUSSALAM.pdf'
+S42_URL = ('https://www.agc.gov.bn//wp-content/uploads/2026/07/S-42-2024-CONSTITUTION-OF-BRUNEI-DARUSALAM-'
+           'AMENDMENT-ORDER-2024.pdf')
+SOURCES = {'const-2022-ed.pdf': ED_URL, 's42-2024.pdf': S42_URL}
+SHA256 = {'const-2022-ed.pdf': '8225b0c1829901f8448c6ef8732648dfa120f49bf6f33f62bb0f969c4bf4b748',
+          's42-2024.pdf': '3f79c6eaddf7b6524d8df3bde8e790f429fad0c0775a47225b891c5102f80a60'}
+SHA = {}
+DIR = 'constitution'
+COMMITTER = ('Lexifina', 'brunei-law@lexifina.com')
+HEADER = re.compile(r'^(B\.L\.R\.O\. 2/2022|LAWS OF BRUNEI|Constitution of Brunei Darussalam|CONST\. I \d+|'
+                    r'\d+ CONST\. I|Constitution|of Brunei Darussalam)$')
+SPECIAL = ('No Article', 'No Articles', 'Repealed', '—')
+
+
+def run(repo, *args, data=None, env=None):
+    r = subprocess.run(['git', '-C', str(repo), *args], input=data, capture_output=True,
+                       env={**os.environ, **(env or {})})
+    if r.returncode:
+        sys.exit(f'git {args[0]} failed: {r.stderr.decode(errors="replace")[:500]}')
+    return r.stdout.decode('utf-8')
+
+
+def norm(s):
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def pdf(path):
+    return subprocess.run(['pdftotext', '-enc', 'UTF-8', str(path), '-'], capture_output=True,
+                          check=True).stdout.decode('utf-8')
+
+
+def put(repo, tree, parts, oid):
+    """Returns a new tree with blob `oid` at path `parts` under `tree` (None removes it). Only the trees along the
+    path are read and written, so a blob-less clone never has to fetch the repository's other files."""
+    rows = {}
+    if tree:
+        for line in run(repo, 'ls-tree', '-z', tree).split('\0'):
+            if line:
+                meta, name = line.split('\t', 1)
+                rows[name] = meta
+    name = parts[0]
+    if len(parts) == 1:
+        if oid is None:
+            if name not in rows:
+                sys.exit(f'nothing to remove at {name}')
+            del rows[name]
+        else:
+            rows[name] = f'100644 blob {oid}'
+    else:
+        sub = rows[name].split()[2] if name in rows else None
+        new = put(repo, sub, parts[1:], oid)
+        if new is None:
+            rows.pop(name, None)
+        else:
+            rows[name] = f'040000 tree {new}'
+    if not rows:
+        return None
+    data = ''.join(f'{meta}\t{n}\0' for n, meta in rows.items()).encode('utf-8')
+    return run(repo, 'mktree', '-z', '--missing', data=data).strip()
+
+
+def paragraphs(text):
+    """Sets clauses, paragraphs, definitions, notes and footnotes of one Article as separate paragraphs."""
+    t = re.sub(r'\s*(\[S \d+/\d{4}\](?:\s*\[S \d+/\d{4}\])*)\s*', r'\n\1\n', text)
+    t = re.sub(r'(?<=[.;:—])\s+(?=\*?\(\d+[A-Z]?\) )', '\n', t)
+    t = re.sub(r'(?<=[;:—])\s+(?=\*?\([a-z]{1,4}\) )', '\n', t)
+    t = re.sub(r'(?<=; and)\s+(?=\*?\([a-z]{1,4}\) )', '\n', t)
+    t = re.sub(r'(?<=; or)\s+(?=\*?\([a-z]{1,4}\) )', '\n', t)
+    t = re.sub(r'(?<=[;—])\s+(?=“)', '\n', t)
+    t = re.sub(r'(?<=\.)\s+(?=\*As )', '\n', t)
+    return '\n\n'.join(p.strip() for p in t.split('\n') if p.strip())
+
+
+def parse_edition(raw):
+    lines = [l.strip() for l in raw.split('\n')]
+    start = next(i for i, l in enumerate(lines) if l == 'CONSTITUTION OF BRUNEI DARUSSALAM' and
+                 lines[i + 2].startswith('Commencement:'))
+    arr = norm(' '.join(l for l in lines[:start] if not HEADER.match(l)))
+    arr = arr[arr.index('ARRANGEMENT OF ARTICLES Article ') + 32:arr.index(' SCHEDULE 1 — ')]
+    arr = re.sub(r' PART \d+[A-Z]? [A-Z ,’\']+?(?= PART | \d+[A-Z]?\. |$)', '', ' ' + arr)
+    arts = re.findall(r'(\d+[A-Z]?)\. (.+?)(?= \d+[A-Z]?\. |$)', arr.strip())
+    body = norm(' '.join(l for l in lines[start:] if l and not HEADER.match(l)))
+    files, pos, parts = {}, 0, []
+    cut = body.index(' PART 1 ')
+    files['preamble.md'] = ('# Preamble', body[:cut])
+    pos = cut + 1
+    marks = []
+    for num, head in arts:
+        key = (re.escape(f'{num}. {head}') if head in SPECIAL else
+               re.escape(head) + r' \*{0,3}' + re.escape(num) + r'\. ')  # stars mark the edition's footnotes
+        m = re.compile(key).search(body, pos)
+        if not m:
+            sys.exit(f'Article {num} ({head}) not found in the edition')
+        j = m.start()
+        marks.append((num, head, j, j + len(num) + 2 if head in SPECIAL else m.end(), m.group(0)))
+        pos = m.end()
+    sched = body.index('SCHEDULE 1 FORMS', pos)
+    part, seen = None, set()
+    for k, (num, head, j, c, lead) in enumerate(marks):
+        end = marks[k + 1][2] if k + 1 < len(marks) else sched
+        seg = body[c:end].strip()
+        m = re.search(r'\s?(PART \d+[A-Z]? [A-Z ,’\']+)$', seg)
+        nxt = None
+        if m:
+            seg, nxt = seg[:m.start()].strip(), m.group(1).strip()
+        if k == 0:
+            part = body[body.index('PART 1 '):j].strip()
+        name = f'article-{int(re.match(r"\d+", num).group()):03d}{num.lstrip("0123456789").lower()}.md'
+        title = f'# Article {num}' + ('' if head in SPECIAL else f'. {head}')
+        first = part not in seen
+        seen.add(part)
+        files[name] = dict(title=title, seg=seg, num=num, head=head, first=first, part=part, lead=lead)
+        if nxt:
+            part = nxt
+    s = body[sched:]
+    i2, i3, ic = s.index('SCHEDULE 2 (Article 24(1))'), s.index('SCHEDULE 3 (Article 84A(1))'), \
+        s.index('Confirmation So be it.')
+    files['schedule-1.md'] = ('# Schedule 1', s[:i2].strip())
+    files['schedule-2.md'] = ('# Schedule 2', s[i2:i3].strip())
+    files['schedule-3.md'] = ('# Schedule 3', s[i3:ic].strip())
+    files['confirmation.md'] = ('# Confirmation', s[ic:].strip())
+    return body, files
+
+
+def render(files):
+    """File texts, and the edition's text rebuilt from them (each Part heading once) for the check."""
+    out, rebuilt = {}, []
+    for name, v in files.items():
+        if isinstance(v, dict):
+            special = v['head'] in SPECIAL
+            lead = (v['part'] + ' ') if v['first'] and v['part'] else ''
+            rebuilt.append(lead + (f"{v['num']}. " if special else v['lead']) + v['seg'])
+            text = v['seg'] if special else paragraphs(v['seg'])
+            out[f'{DIR}/{name}'] = f"{v['title']}\n\n" + (f"{v['part']}\n\n" if v['part'] else '') + text + '\n'
+        else:
+            title, text = v
+            rebuilt.append(text)
+            out[f'{DIR}/{name}'] = f'{title}\n\n{text}\n'
+    return out, norm(' '.join(rebuilt))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--repo', required=True, type=Path)
+    ap.add_argument('--src', required=True, type=Path)
+    ap.add_argument('--date')
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args()
+    a.src.mkdir(parents=True, exist_ok=True)
+    for name, url in SOURCES.items():
+        p = a.src / name
+        if not p.exists():
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}),
+                                        timeout=180) as r:
+                p.write_bytes(r.read())
+        SHA[name] = hashlib.sha256(p.read_bytes()).hexdigest()
+        if SHA256.get(name, SHA[name]) != SHA[name]:
+            sys.exit(f'{name}: sha256 {SHA[name]} differs from {SHA256[name]}')
+        print('sha256', name, SHA[name])
+    body, files = parse_edition(pdf(a.src / 'const-2022-ed.pdf'))
+    out, rebuilt = render(files)
+    n_art = sum(1 for k in out if '/article-' in k)
+    print(f'Revised Edition 2022: {n_art} Articles, {len(out)} files; text '
+          f'{"equals" if rebuilt == body else "DIFFERS from"} the edition ({len(body)} characters)')
+    if rebuilt != body:
+        i = next(i for i, (x, y) in enumerate(zip(rebuilt, body)) if x != y)
+        sys.exit(f'at {i}: ours {rebuilt[i-60:i+60]!r}\n edition {body[i-60:i+60]!r}')
+    s42 = norm(pdf(a.src / 's42-2024.pdf'))
+    s42 = re.sub(r'\b68[789]\b|BRUNEI DARUSSALAM GOVERNMENT GAZETTE|26th\. OCTOBER, 2024', ' ', s42)
+    s42 = norm(re.sub(r'[f{(]([ab])[)}]', r'(\1)', s42.replace('“', '"').replace('”', '"').replace('—', '-')))
+    if 'shall commence on the day it is made' not in s42 or '21st. day of October, 2024' not in s42:
+        sys.exit('S 42/2024: commencement not found')
+    new = dict(out)
+    for f, old, rep in S42:
+        path = f'{DIR}/{f}'
+        if isinstance(old, tuple):  # from the first string through the second
+            i = new[path].index(old[0])
+            old = new[path][i:new[path].index(old[1], i) + len(old[1])]
+        if new[path].count(old) != 1:
+            sys.exit(f'S 42/2024: {f}: text to replace found {new[path].count(old)} times')
+        new[path] = new[path].replace(old, rep)
+        for piece in rep.split('\n\n'):  # every new paragraph is in the Order (bar its notes and clause labels)
+            if piece.startswith('[S ') or piece == '':
+                continue
+            w = norm(re.sub(r'^\(\w+\) ', '', piece).replace('“', '"').replace('”', '"').replace('—', '-'))
+            if w not in s42 and not any(w == norm(x) for x in KEPT):
+                sys.exit(f'S 42/2024: {f}: not in the Order: {w[:120]}')
+    print('S 42/2024: Articles 2, 6, 7, 8 amended; every new paragraph found in the Order')
+
+    repo = a.repo
+    parent = run(repo, 'rev-parse', 'HEAD').strip()
+    oldfiles = [p for p in run(repo, 'ls-tree', '--name-only', parent, f'{DIR}/').splitlines()]
+    gone = [p for p in oldfiles if p not in out and not p.endswith('README.md')]
+    base = dt.datetime.fromisoformat(a.date) if a.date else dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    readme1, readme2 = readme(False), readme(True)
+    commits = [
+        dict(author=('Revised Edition 2022, Constitutional Matters I', 'revised-edition-2022@agc.gov.bn.invalid'),
+             date='2021-09-04T12:00:00+08:00', files={**out, f'{DIR}/README.md': readme1}, remove=gone,
+             msg='Constitution: Revised Edition 2022 (B.L.R.O. 2/2022), as amended to S 22/2021\n\n'
+                 'The whole text replaced by the official Revised Edition 2022 of the Constitution of Brunei Darussalam\n'
+                 '(Laws of Brunei, Constitutional Matters I), which carries every amendment up to the Constitution of\n'
+                 'Brunei Darussalam (Amendment) Order, 2021 (S 22/2021, made and in force 4 September 2021): the 2011\n'
+                 'Edition and S 22/2021 had not been applied to the 2008 reprint held here. One file per Article of the\n'
+                 f'edition\'s Arrangement of Articles ({n_art}), with the preamble, three Schedules and the confirmation.\n\n'
+                 'Law: Constitution of Brunei Darussalam, Revised Edition 2022 (B.L.R.O. 2/2022)\n'
+                 'Kind: constitution\n'
+                 'In-force: 2021-09-04\n'
+                 'In-force-basis: the text as amended by S 22/2021, the last amendment the edition carries, which '
+                 'commenced on the day it was made, 4 September 2021\n'
+                 f'Source: {ED_URL}\n'),
+        dict(author=('Constitution of Brunei Darussalam (Amendment) Order, 2024', 's-42-2024@agc.gov.bn.invalid'),
+             date='2024-10-21T12:00:00+08:00',
+             files={**{k: v for k, v in new.items() if new[k] != out[k]}, f'{DIR}/README.md': readme2,
+                    'tools/constitution/append.py': Path(__file__).read_text(encoding='utf-8')}, remove=[],
+             msg='Constitution: Articles 2, 6, 7 and 8 amended by the Constitution of Brunei Darussalam (Amendment)\n'
+                 'Order, 2024 (S 42/2024)\n\n'
+                 'Article 2: new definitions of "Deputy Sultan" (including, during the Interim Period, the persons\n'
+                 'acting for His Majesty under section 12 of the Succession and Regency Proclamation, 1959) and of\n'
+                 '"His Majesty"; "Interim Period" defined. Article 6(1A): the lawful Successor, the Deputy Sultan and the\n'
+                 'Regent no longer excepted. Article 7: the Privy Council is summoned by His Majesty or, during the\n'
+                 'Interim Period, the Deputy Sultan; new Clause (1A). Article 8: His Majesty presides (", so far as\n'
+                 'practicable," deleted); during the Interim Period the Deputy Sultan presides. Made under Article 83(3)\n'
+                 'on 21 October 2024 and in force that day; Gazette No. S 42 of 26 October 2024.\n\n'
+                 'Law: Constitution of Brunei Darussalam (Amendment) Order, 2024 (S 42/2024)\n'
+                 'Kind: constitution\n'
+                 'Enacted: 2024-10-21\n'
+                 'Published: 2024-10-26\n'
+                 'In-force: 2024-10-21\n'
+                 'In-force-basis: Article 1 of the Order: it commences on the day it is made\n'
+                 f'Source: {S42_URL}\n'),
+    ]
+    tree = run(repo, 'rev-parse', f'{parent}^{{tree}}').strip()
+    for i, c in enumerate(commits):
+        for p in c['remove']:
+            tree = put(repo, tree, p.split('/'), None)
+        for p, text in c['files'].items():
+            oid = run(repo, 'hash-object', '-w', '--stdin', data=text.encode('utf-8')).strip()
+            tree = put(repo, tree, p.split('/'), oid)
+        env = {'GIT_AUTHOR_NAME': c['author'][0], 'GIT_AUTHOR_EMAIL': c['author'][1], 'GIT_AUTHOR_DATE': c['date'],
+               'GIT_COMMITTER_NAME': COMMITTER[0], 'GIT_COMMITTER_EMAIL': COMMITTER[1],
+               'GIT_COMMITTER_DATE': (base + dt.timedelta(seconds=i)).isoformat()}
+        parent = run(repo, '-c', f'user.name={COMMITTER[0]}', '-c', f'user.email={COMMITTER[1]}', 'commit-tree',
+                     tree, '-p', parent, data=c['msg'].encode('utf-8'), env=env).strip()
+        print(parent, c['date'][:10], c['msg'].split('\n')[0][:70])
+    if not a.dry_run:
+        run(repo, 'update-ref', 'refs/heads/main', parent)
+        print('main ->', parent)
+
+
+def readme(amended):
+    return (
+        '# Constitution of Brunei Darussalam\n\n'
+        'The Constitution of 29 September 1959 as in force today: the Revised Edition 2022 (Laws of Brunei, '
+        'Constitutional Matters I, B.L.R.O. 2/2022), which carries the amendments up to the Constitution of Brunei '
+        'Darussalam (Amendment) Order, 2021 (S 22/2021, in force 4 September 2021)'
+        + (', as amended by the Constitution of Brunei Darussalam (Amendment) Order, 2024 (S 42/2024, in force '
+           '21 October 2024: Articles 2, 6, 7 and 8)' if amended else '') + '.\n\n'
+        'One file per Article of the edition\'s Arrangement of Articles (`article-001.md`, `article-003a.md`, ...), '
+        'with its Part heading, plus `preamble.md` (commencement, invocation and preamble), `schedule-1.md` to '
+        '`schedule-3.md` and `confirmation.md`. Notes such as `[S 22/2021]` are the edition\'s own references to the '
+        'amending instruments' + (' (`[S 42/2024]` marks the 2024 Order\'s changes)' if amended else '') +
+        '; text marked `*` is footnoted in the edition.\n\n'
+        'Official text from the Attorney General\'s Chambers (agc.gov.bn), retrieved 2026-12-10:\n\n'
+        f'- Revised Edition 2022: <{ED_URL}>, sha256 `{SHA["const-2022-ed.pdf"]}`\n'
+        + (f'- S 42/2024 (Gazette of 26 October 2024): <{S42_URL}>, sha256 `{SHA["s42-2024.pdf"]}`\n'
+           if amended else '') +
+        '\nRebuilt by `tools/constitution/append.py`.\n')
+
+
+S42_DEPUTY_OLD = ('“Deputy Sultan” means the person appointed by His Majesty the Sultan and Yang Di-Pertuan under '
+                  'section 17 of the Succession and Regency Proclamation, 1959;\n\n[S 22/2021]')
+S42 = [
+    ('article-002.md', S42_DEPUTY_OLD,
+     '“Deputy Sultan” means —\n\n'
+     '(a) the person appointed by His Majesty the Sultan and Yang Di-Pertuan under section 17 of the Succession and '
+     'Regency Proclamation, 1959; or\n\n'
+     '(b) during the Interim Period, the persons performing for and on behalf of His Majesty the Sultan and Yang '
+     'Di-Pertuan under section 12 of the Succession and Regency Proclamation, 1959;\n\n[S 42/2024]'),
+    ('article-002.md', ('“His Majesty” or “His Majesty the Sultan and Yang Di-Pertuan” means —',
+                        'that Deputy in relation to that permitted or authorised act;\n\n[S 22/2021]'),
+     '“His Majesty” or “His Majesty the Sultan and Yang Di-Pertuan” means a Sultan whose accession to the throne has '
+     'been proclaimed whether or not he has been crowned as His Majesty the Sultan and Yang Di-Pertuan of Brunei '
+     'Darussalam, irrespective of whether a declaration has been made and confirmed under section 12 of the '
+     'Succession and Regency Proclamation, 1959 that he is, by reason of his incapacity to make decisions, incapable '
+     'for the time being of performing the State functions;\n\n[S 42/2024]'),
+    ('article-002.md', 'or otherwise conveys or purports to convey information;\n\n',
+     'or otherwise conveys or purports to convey information;\n\n'
+     '“Interim Period” means the period between the time of the confirmation under subsection (1) of section 12 of '
+     'the Succession and Regency Proclamation, 1959 by the Council of Succession and the lawful Successor declared '
+     'under subsection (2) of section 3 of the Succession and Regency Proclamation, 1959 that His Majesty the Sultan '
+     'and Yang Di-Pertuan is incapable for the time being of performing the State functions and the time of the '
+     'declaration under subsection (1) or (2A) of section 12 of the Succession and Regency Proclamation, 1959, '
+     'whichever is the earlier, that His Majesty the Sultan and Yang Di-Pertuan has the capacity to make '
+     'decisions;\n\n[S 42/2024]\n\n'),
+    ('article-006.md', 'Save for His Majesty the Sultan and Yang Di-Pertuan, the lawful Successor declared under '
+     'subsection (2) of section 3 of the Succession and Regency Proclamation, 1959, the Deputy Sultan and the Regent, '
+     'any Member', 'Save for His Majesty the Sultan and Yang Di-Pertuan, any Member'),
+    ('article-006.md', '[S 22/2021]\n\n(2) Minutes', '[S 22/2021]\n\n[S 42/2024]\n\n(2) Minutes'),
+    ('article-007.md', ('(1) The Privy Council shall not be summoned except by the authority',
+                        'by the senior male Regent.\n\n[S 22/2021]'),
+     '(1) The Privy Council shall not be summoned except —\n\n'
+     '(a) by the authority of His Majesty the Sultan and Yang Di-Pertuan; or\n\n'
+     '(b) during the Interim Period, by the Deputy Sultan.\n\n'
+     '(1A) For the avoidance of doubt, the Privy Council shall not be summoned by the Deputy Sultan appointed under '
+     'section 17 of the Succession and Regency Proclamation, 1959.\n\n[S 42/2024]'),
+    ('article-008.md', '(1) His Majesty the Sultan and Yang Di-Pertuan shall, so far as practicable, preside at '
+     'meetings of the Privy Council.', '(1) His Majesty the Sultan and Yang Di-Pertuan shall preside at meetings of '
+     'the Privy Council.\n\n[S 42/2024]'),
+    ('article-008.md', ('(2) In the absence of His Majesty',
+                        'referred to in paragraph (c) of Clause (2) of Article 5.\n\n[S 22/2021]'),
+     '(2) In the event that His Majesty the Sultan and Yang Di-Pertuan is declared and confirmed to be, by reason of '
+     'his incapacity to make decisions, incapable for the time being of performing the State functions under '
+     'subsection (1) of section 12 of the Succession and Regency Proclamation, 1959, the person who shall preside '
+     'shall be the Deputy Sultan defined as such during the Interim Period.\n\n[S 42/2024]'),
+]
+# Unchanged wording that a replacement repeats around the Order's own words:
+KEPT = ['Save for His Majesty the Sultan and Yang Di-Pertuan, any Member', 'Minutes',
+        'or otherwise conveys or purports to convey information;',
+        'His Majesty the Sultan and Yang Di-Pertuan shall preside at meetings of the Privy Council.']
+
+
+if __name__ == '__main__':
+    main()
