@@ -28,27 +28,29 @@ PART 1 PRELIMINARY
 
 “Deputy Minister” means any person appointed under Clause (3) of Article 4;
 
-“Deputy Sultan” means the person appointed by His Majesty the Sultan and Yang Di-Pertuan under section 17 of the Succession and Regency Proclamation, 1959;
+“Deputy Sultan” means —
 
-[S 22/2021]
+(a) the person appointed by His Majesty the Sultan and Yang Di-Pertuan under section 17 of the Succession and Regency Proclamation, 1959; or
+
+(b) during the Interim Period, the persons performing for and on behalf of His Majesty the Sultan and Yang Di-Pertuan under section 12 of the Succession and Regency Proclamation, 1959;
+
+[S 42/2024]
 
 “Government” means the Government of His Majesty the Sultan and Yang Di-Pertuan;
 
 “high judicial office” means the office of a Judge of the Supreme Court, or of a court having unlimited jurisdiction in civil or criminal matters, or of a court having jurisdiction in appeals from any such court;
 
-“His Majesty” or “His Majesty the Sultan and Yang Di-Pertuan” means —
+“His Majesty” or “His Majesty the Sultan and Yang Di-Pertuan” means a Sultan whose accession to the throne has been proclaimed whether or not he has been crowned as His Majesty the Sultan and Yang Di-Pertuan of Brunei Darussalam, irrespective of whether a declaration has been made and confirmed under section 12 of the Succession and Regency Proclamation, 1959 that he is, by reason of his incapacity to make decisions, incapable for the time being of performing the State functions;
 
-(a) a Sultan whose accession to the throne has been proclaimed whether or not he has been crowned as the Sultan and Yang Di-Pertuan, irrespective of whether a declaration has been made and confirmed under section 12 of the Succession and Regency Proclamation, 1959 that by reason of infirmity of mind or body he is for the time being incapable of performing the State functions;
-
-(b) his lawful Successor listed in, referred to or comtemplated by subsections (2), (3) and (4) of section 3 of the Succession and Regency Proclamation, 1959 or a Regent or a Council of Regency appointed by virtue of or under section 11, 12, 13 or 17 of the Succession and Regency Proclamation, 1959 for the time being exercising State functions, in relation to any permitted or authorised act; and
-
-(c) to the extent to which a Deputy to His Majesty the Sultan and Yang Di-Pertuan is permitted or authorised to act by His Majesty the Sultan and Yang Di-Pertuan, that Deputy in relation to that permitted or authorised act;
-
-[S 22/2021]
+[S 42/2024]
 
 “His Majesty in Council” or “His Majesty the Sultan and Yang Di-Pertuan in Council” means His Majesty the Sultan and Yang Di-Pertuan acting after consultation with the Council of Ministers, but not necessarily in accordance with the advice of that Council nor necessarily in that Council assembled;
 
 “instrument” includes any publication in the Gazette, whether or not such publication merely purports to publish the doing of an act or the occurrence of a fact or event, or otherwise conveys or purports to convey information;
+
+“Interim Period” means the period between the time of the confirmation under subsection (1) of section 12 of the Succession and Regency Proclamation, 1959 by the Council of Succession and the lawful Successor declared under subsection (2) of section 3 of the Succession and Regency Proclamation, 1959 that His Majesty the Sultan and Yang Di-Pertuan is incapable for the time being of performing the State functions and the time of the declaration under subsection (1) or (2A) of section 12 of the Succession and Regency Proclamation, 1959, whichever is the earlier, that His Majesty the Sultan and Yang Di-Pertuan has the capacity to make decisions;
+
+[S 42/2024]
 
 “Islamic Religion” means the Islamic Religion according to the Shafeite sect of Ahlis Sunnah Waljamaah;
 
