@@ -1,8 +1,6 @@
 # Article 84C. No judicial review
 
-Part XI. Miscellaneous
-
-[S 65/04]
+PART 11 MISCELLANEOUS
 
 (1) The remedy of judicial review is and shall not be available in Brunei Darussalam.
 

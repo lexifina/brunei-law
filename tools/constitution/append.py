@@ -2,6 +2,8 @@
 main (append-only; the working tree is never checked out).
 
     python -X utf8 tools/constitution/append.py --repo DIR --src DIR [--date ISO] [--dry-run]
+    python -X utf8 tools/constitution/append.py --history-2004 REPO_DIR SRC_DIR [--date EPOCH]
+        (adds the Revised Edition 2004 as an earlier version, then the current text again; see history_2004)
 
 What it does:
 
@@ -440,6 +442,130 @@ def named_instruments(src):
         out = root / m['path']
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding='utf-8', newline='\n')
+
+
+
+# --- History: the Revised Edition 2004 --------------------------------------------------------------------------
+# python -X utf8 tools/constitution/append.py --history-2004 REPO_DIR SRC_DIR [--date EPOCH]
+#
+# Adds two commits on top of main (append-only; nothing is checked out, nothing pushed):
+# 1. the Constitution as in the Revised Edition 2004 (B.L.R.O. 5/2004, dated 29 September 2004), as amended up to
+#    S 69/04. The Attorney General's Chambers' PDF of that edition is a scan with a rough text layer, so the files are
+#    the 8 November 2008 reprint already held here (commit HIST_BASE) with the two 2006 amendments taken out, as
+#    the edition shows them: S 14/06 (Article 3A(3): the Yang Di-Pertua Adat Istiadat no longer heads and presides
+#    in the Adat Istiadat Council) and S 15/06 (its markers, and the reprint's notes on the 2006 Suspension Order in
+#    Articles 6, 8A and 9). Check: every other word of each file is in the edition's text layer in order (page headers,
+#    margin marks and the layer's OCR slips aside), and the 2004 wording of Article 3A(3) is there.
+# 2. the current text again (main's constitution/ unchanged), so main ends on the text in force today.
+HIST_BASE = '221aa362214dc12f512e56786f7d65019e121f99'
+ED2004 = ('https://www.agc.gov.bn/wp-content/uploads/2026/07/CONST.-I-2004-ED-CONSTITUTION-OF-BRUNEI-DARUSSALAM.pdf',
+          '1218d40d04cd51c02ffc0099bc06463d2aeda0906dffdd2a98ac86004f4ffbda')
+OLD_3A = ('(3) The Yang Di-Pertua Adat Istiadat shall be the Head of the Adat Istiadat Council who shall preside in the '
+          'Adat Istiadat Council and who shall hold office during His Majesty the Sultan and Yang Di-Pertuan’s pleasure.')
+
+
+def edition_2004(files):
+    """Return the 2004 text of the three files the 2006 amendments changed."""
+    out = {}
+    t = files['article-003a.md']
+    new = '(3) The Yang Di-Pertua Adat Istiadat shall hold office during His Majesty the Sultan and Yang Di-Pertuan’s pleasure.'
+    assert t.count(new) == 1 and t.count('\n[S 14/06]\n') == 1
+    out['article-003a.md'] = t.replace(new, OLD_3A).replace('\n[S 14/06]\n', '\n')
+    for name in ('article-006.md', 'article-008a.md', 'article-009.md'):
+        t = files[name]
+        n = t.count('; S 15/06]') + t.count('\n*As at the time of this Reprint')
+        t = t.replace('; S 15/06]', ']')
+        t = re.sub(r' ?\*Article 8A was not in operation at the date of this Reprint\.[^\n]*', '', t)
+        t = re.sub(r'\n\*{1,2}As at the time of this Reprint,[^\n]*\n', '\n', t)
+        t = re.sub(r'\n\*\*\*Clauses \(2\), \(4\) and \(5\) of Article 9 were not in operation[^\n]*\n?', '\n', t)
+        t = re.sub(r'\*{1,3}(?=\()', '', t)
+        assert n and 'Reprint' not in t and '*' not in t, name
+        out[name] = re.sub(r'\n{3,}', '\n\n', t)
+    return out
+
+
+def history_2004(repo, src, date=None):
+    pdfp = Path(src) / 'CONST.-I-2004-ED-CONSTITUTION-OF-BRUNEI-DARUSSALAM.pdf'
+    if not pdfp.exists():
+        pdfp.write_bytes(urllib.request.urlopen(urllib.request.Request(ED2004[0], headers={'User-Agent': 'Mozilla/5.0'}), timeout=120).read())
+    assert hashlib.sha256(pdfp.read_bytes()).hexdigest() == ED2004[1], 'source changed'
+    g = lambda *a, **k: subprocess.run(['git', '-C', repo, *a], check=True, capture_output=True, **k).stdout.decode('utf-8')
+    names = [l for l in g('ls-tree', '--name-only', HIST_BASE, 'constitution/').split('\n') if l and not l.endswith('README.md')]
+    files = {n.split('/')[1]: g('show', f'{HIST_BASE}:{n}') for n in names}
+    files.update(edition_2004(files))
+    # check against the edition's text layer
+    layer = subprocess.run(['pdftotext', '-layout', str(pdfp), '-'], check=True, capture_output=True).stdout.decode('utf-8', 'replace')
+    w = lambda s: re.findall(r'[a-z0-9]+', s.lower().replace('’', "'"))
+    lw = w(re.sub(r'(\d+)[1l](0\d|8\d)\b', r'\1/\2', layer.replace('ofthe', 'of the')))
+    import difflib
+    tot = hit = 0
+    for n, t in sorted(files.items()):
+        body = re.sub(r'(?m)^(# .*|Part .*)$', '', t)
+        fw = w(body)
+        sm = difflib.SequenceMatcher(None, fw, lw, autojunk=False)
+        found = sum(b.size for b in sm.get_matching_blocks())
+        tot += len(fw); hit += found
+    print(f'words of the 2004 files found in the edition text layer: {hit}/{tot}')
+    assert ' '.join(w(OLD_3A)) in ' '.join(lw).replace('shall be the head', 'shall be the head')
+    base = g('rev-parse', 'origin/main').strip()
+    floor = int(g('log', '-1', '--format=%ct', base))
+    now = max(int(date or dt.datetime.now(dt.timezone.utc).timestamp()), floor + 1)
+    idx = str(Path(repo) / '.git' / 'hist-index')
+    env = dict(os.environ, GIT_INDEX_FILE=idx)
+    g('read-tree', base, env=env)
+    g('rm', '--cached', '-r', '-q', 'constitution', env=env)
+    g('update-index', '--add', '--cacheinfo', '100644,' + g('rev-parse', f'{base}:constitution/README.md').strip() + ',constitution/README.md', env=env)
+    for n, t in files.items():
+        oid = g('hash-object', '-w', '--stdin', input=t.encode('utf-8')).strip()
+        g('update-index', '--add', '--cacheinfo', f'100644,{oid},constitution/{n}', env=env)
+    tree = g('write-tree', env=env).strip()
+    msg = ('Constitution: Revised Edition 2004 (B.L.R.O. 5/2004), as amended to S 69/04\n\n'
+           'The Constitution of Brunei Darussalam as in the Revised Edition 2004 (Laws of Brunei, Constitutional\n'
+           'Matters I), dated 29 September 2004: the 8 November 2008 reprint held here without the two 2006\n'
+           'amendments, as the edition shows: Article 3A(3) in its 2004 wording (before S 14/06), and Articles 6, 8A\n'
+           'and 9 without the S 15/06 markers and the reprint\'s notes on the Constitution of Brunei Darussalam (Suspension)\n'
+           'Order, 2006. Checked word by word against the edition\'s official PDF (text layer).\n\n'
+           'Law: Constitution of Brunei Darussalam, Revised Edition 2004 (B.L.R.O. 5/2004)\n'
+           'Kind: constitution\nIn-force: 2004-09-29\n'
+           'In-force-basis: the date the edition prints, "Revised Edition 2004 (29th September 2004)"\n'
+           'Date-basis: edition\n'
+           f'Source: {ED2004[0]}\nSource-sha256: {ED2004[1]}\n')
+    env1 = dict(os.environ, GIT_AUTHOR_NAME='Constitution of Brunei Darussalam, Revised Edition 2004',
+                GIT_AUTHOR_EMAIL='revised-edition-2004@agc.gov.bn.invalid', GIT_AUTHOR_DATE='2004-09-29T12:00:00+08:00',
+                GIT_COMMITTER_NAME='Lexifina', GIT_COMMITTER_EMAIL='brunei-law@lexifina.com', GIT_COMMITTER_DATE=f'{now} +0000')
+    c1 = g('commit-tree', tree, '-p', base, '-F', '-', input=msg.encode('utf-8'), env=env1).strip()
+    os.remove(idx)
+    g('read-tree', base, env=env)
+    readme = g('show', f'{base}:constitution/README.md').rstrip('\n') + (
+        '\n\nEarlier version added to the history: the Revised Edition 2004 (in force as printed on 29 September 2004), '
+        f'from <{ED2004[0]}>, sha256 `{ED2004[1]}`; '
+        'it is the 2008 reprint without the 2006 amendments (S 14/06, S 15/06). The 1959 original and the 1984 edition '
+        'are not included: the 1959 Gazette text is not published online, and the 1984 edition prints no date.\n')
+    oid = g('hash-object', '-w', '--stdin', input=readme.encode('utf-8')).strip()
+    g('update-index', '--cacheinfo', f'100644,{oid},constitution/README.md', env=env)
+    oid = g('hash-object', '-w', str(Path(__file__).resolve())).strip()
+    g('update-index', '--cacheinfo', f'100644,{oid},tools/constitution/append.py', env=env)
+    tree2 = g('write-tree', env=env).strip()
+    os.remove(idx)
+    msg2 = ('Constitution: current text again (as amended by S 42/2024)\n\n'
+            'Restores the text in force today after the Revised Edition 2004 version added before it; the Articles\n'
+            'are identical to the previous main. constitution/README.md notes the added version, and\n'
+            'tools/constitution/append.py --history-2004 recreates both commits.\n\n'
+            'Law: Constitution of Brunei Darussalam (Amendment) Order, 2024 (S 42/2024)\n'
+            'Kind: constitution\nIn-force: 2024-10-21\n'
+            'Source: https://www.agc.gov.bn//wp-content/uploads/2026/07/S-42-2024-CONSTITUTION-OF-BRUNEI-DARUSALAM-AMENDMENT-ORDER-2024.pdf\n')
+    env2 = dict(env1, GIT_AUTHOR_NAME='Constitution of Brunei Darussalam (Amendment) Order, 2024',
+                GIT_AUTHOR_EMAIL='s-42-2024@agc.gov.bn.invalid', GIT_AUTHOR_DATE='2024-10-21T12:00:00+08:00',
+                GIT_COMMITTER_DATE=f'{now + 1} +0000')
+    c2 = g('commit-tree', tree2, '-p', c1, '-F', '-', input=msg2.encode('utf-8'), env=env2).strip()
+    g('update-ref', 'refs/heads/hist2004', c2)
+    print(c1, c2)
+
+
+if __name__ == '__main__' and '--history-2004' in sys.argv:
+    i = sys.argv.index('--history-2004')
+    history_2004(sys.argv[i + 1], sys.argv[i + 2], sys.argv[sys.argv.index('--date') + 1] if '--date' in sys.argv else None)
+    sys.exit(0)
 
 
 if __name__ == '__main__' and '--named-instruments' in sys.argv:

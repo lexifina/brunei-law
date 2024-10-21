@@ -1,9 +1,7 @@
-# Article 24. Composition and Membership of Legislative Council
+# Article 24. Composition and membership of Legislative Council
 
-Part VI. Legislative Council
+PART 6 LEGISLATIVE COUNCIL
 
-[S 65/04]
+(1) Schedule 2 which concerns the composition and membership of the Legislative Council shall have effect.
 
-(1) The Second Schedule which concerns the composition and membership of the Legislative Council shall have effect.
-
-(2) His Majesty the Sultan and Yang Di-Pertuan may by Order published in the Gazette add to, revoke or amend the provisions of the Second Schedule.
+(2) His Majesty the Sultan and Yang Di-Pertuan may by order published in the Gazette add to, revoke or amend the provisions of Schedule 2.
