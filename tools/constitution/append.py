@@ -358,5 +358,91 @@ KEPT = ['Save for His Majesty the Sultan and Yang Di-Pertuan, any Member', 'Minu
         'His Majesty the Sultan and Yang Di-Pertuan shall preside at meetings of the Privy Council.']
 
 
-if __name__ == '__main__':
+# ---------------------------------------------------------------------------------------------------------------
+# Instruments the Constitution names (Art. 2 definitions and interpretation rule, Part II, Art. 83(3) orders)
+#
+#     python -X utf8 tools/constitution/append.py --named-instruments DIR
+#
+# DIR holds, for each key of NAMED, the PDF's text layer as <key>.txt (written with any PDF text extractor, page by
+# page; e.g. `pdftotext <key>.pdf <key>.txt`). The PDFs are the official editions from agc.gov.bn (NAMED[*]['url'],
+# sha256 below). Each becomes one file in the repository's layout for its kind (STRUCTURE.md: laws/cap-NNN-<name>/
+# for Acts, laws/<name>-<year>/ for instruments with no chapter number): a short header naming the edition, its
+# in-force day and source, then the publisher's text layer as found (no OCR by Lexifina; S 15/2006's text layer
+# is the publisher's own OCR of the Gazette scan). The script checks that every non-empty line of the text layer
+# is in the file, in order, and prints "N/N". Commit each instrument on its own, oldest first, author the
+# instrument, author date noon Brunei time on the in-force day given here.
+# ---------------------------------------------------------------------------------------------------------------
+AGC = 'https://www.agc.gov.bn/wp-content/uploads/2026/07/'
+NAMED = {
+    'cap137': dict(title='Brunei Investment Agency Act (Chapter 137)', path='laws/cap-137-brunei-investment-agency/brunei-investment-agency-act.md',
+                   url=AGC + 'CAP-137-2019-ED-BRUNEI-INVESTMENT-AGENCY-ACT.pdf', edition='Revised Edition 2019 (B.L.R.O. 1/2019)',
+                   sha='131eeaa0760cbafb661d97c58f16e30eb375536bbc88ee0d039f0542e60485b7', day='2019-11-11',
+                   basis='B.L.R.O. 1/2019 (S 34/2019), which brought this Revised Edition into the Laws, commences on the day it is made: made 2019-11-11',
+                   basis_url=AGC + 'S-34-2019-LAW-REVISION-ORDER-NO.-1-OF-2019.pdf', later=''),
+    'cap4': dict(title='Interpretation and General Clauses Act (Chapter 4)', path='laws/cap-004-interpretation-and-general-clauses/interpretation-and-general-clauses-act.md',
+                 url=AGC + 'CAP-4-2022-ED-INTERPRETATION-AND-GENERAL-CLAUSES-ACT.pdf', edition='Revised Edition 2022 (B.L.R.O. 1/2022)',
+                 sha='9341eb84e2befc6d5bf0e797e611dc30303917ac497466af21e6c988b5eaa4ef', day='2022-06-07',
+                 basis='B.L.R.O. 1/2022 (S 9/2022), which brought this Revised Edition into the Laws, commences on the day it is made: made 2022-06-07',
+                 basis_url=AGC + 'S-9-2022-LAW-REVISION-ORDER-NO.-1-OF-2022.pdf', later=''),
+    'cap5': dict(title='Supreme Court Act (Chapter 5)', path='laws/cap-005-supreme-court/supreme-court-act.md',
+                 url=AGC + 'CAP-5-2022-ED-SUPREME-COURT-ACT.pdf', edition='Revised Edition 2022 (B.L.R.O. 1/2022)',
+                 sha='755dbab224f81c2ff803737223e77a308ccd3ac81b789c3a45fb3dedbab95a8a', day='2022-06-07',
+                 basis='B.L.R.O. 1/2022 (S 9/2022), which brought this Revised Edition into the Laws, commences on the day it is made: made 2022-06-07',
+                 basis_url=AGC + 'S-9-2022-LAW-REVISION-ORDER-NO.-1-OF-2022.pdf',
+                 later='Supreme Court Act (Amendment) Order, 2023 (S 16/2023)'),
+    'const2': dict(title='Succession and Regency Proclamation, 1959 (Constitutional Matters II)', path='laws/succession-and-regency-proclamation-1959/succession-and-regency-proclamation.md',
+                   url=AGC + 'CONST.-II-2012-ED-SUCCESSION-AND-REGENCY-PROCLAMATION-1959.pdf', edition='Revised Edition 2022 (B.L.R.O. 2/2022)',
+                   sha='c683b7f8c4e615aefa02476f2f689bce7eb319b1765b790ff6033b57cfb78ee9', day='2022-08-03',
+                   basis='B.L.R.O. 2/2022 (S 11/2022), which brought this Revised Edition into the Laws, commences on the day it is made: made 2022-08-03',
+                   basis_url=AGC + 'S-11-2022-LAW-REVISION-ORDER-NO.-2-OF-2022.pdf',
+                   later='Succession and Regency (Amendment) Proclamation, 2024 (S 43/2024) and 2025 (S 24/2025)'),
+    'cap77': dict(title='Religious Council and Kadis Courts Act (Chapter 77)', path='laws/cap-077-religious-council-and-kadis-courts/religious-council-and-kadis-courts-act.md',
+                  url=AGC + 'CAP-77-2022-ED-RELIGIOUS-AND-KADIS-COURTS-ACT.pdf', edition='Revised Edition 2022 (B.L.R.O. 4/2022)',
+                  sha='22cf87406f1a72ea4ed0a3343c61d4f3a4fbbee75675a2db256c26f99022afc9', day='2022-08-24',
+                  basis='B.L.R.O. 4/2022 (S 14/2022), which brought this Revised Edition into the Laws, commences on the day it is made: made 2022-08-24',
+                  basis_url=AGC + 'S-14-2022-LAW-REVISION-ORDER-NO.-4-OF-2022.pdf',
+                  later='Religious Council and Kadis Courts Act (Amendment) Order, 2026 (S 2/2026)'),
+    'cap184': dict(title='Syariah Courts Act (Chapter 184)', path='laws/cap-184-syariah-courts/syariah-courts-act.md',
+                   url=AGC + 'CAP-184-2022-ED-SYARIAH-COURTS-ACT.pdf', edition='Revised Edition 2022 (B.L.R.O. 4/2022)',
+                   sha='8a5b9f3382502c00c18909b94d83ad62934530486bec6ed8eef6271bd83bc584', day='2022-08-24',
+                   basis='B.L.R.O. 4/2022 (S 14/2022), which brought this Revised Edition into the Laws, commences on the day it is made: made 2022-08-24',
+                   basis_url=AGC + 'S-14-2022-LAW-REVISION-ORDER-NO.-4-OF-2022.pdf', later=''),
+    's15': dict(title='Constitution of Brunei Darussalam (Suspension) Order, 2006 (S 15/2006)', path='laws/constitution-of-brunei-darussalam-suspension-order-2006/constitution-of-brunei-darussalam-suspension-order-2006.md',
+                url=AGC + 'S-15-2006-E.pdf', edition='as published in the Gazette of 22 February 2006 (S 15/2006; made 21 February 2006 under Article 83(3))',
+                sha='018296cb303bf1fade5138c17de80757220f0b77cc63a960f823e8d14f7b5354', day='2006-02-22',
+                basis='no commencement clause; published in the Gazette 2006-02-22 (Interpretation and General Clauses Act, s. 16(1): subsidiary legislation comes into operation on the date of its publication)',
+                basis_url=AGC + 'S-15-2006-E.pdf', later=''),
+}
+
+
+def named_instruments(src):
+    root = Path(__file__).resolve().parents[2]
+    for key, m in NAMED.items():
+        raw = (Path(src) / (key + '.txt')).read_text(encoding='utf-8').replace('\r\n', '\n')
+        lines = [ln.rstrip() for ln in raw.split('\n')]
+        body = '\n'.join(lines).strip('\n')
+        head = ['# ' + m['title'], '', 'Text: %s, in force from %s' % (m['edition'], m['day']),
+                'Source: %s (Attorney General\'s Chambers, sha256 %s)' % (m['url'], m['sha']),
+                'Text layer: the publisher\'s text layer, as found in the PDF (no OCR by Lexifina)']
+        if m['later']:
+            head.append('Not in this edition: %s' % m['later'])
+        text = '\n'.join(head) + '\n\n' + body + '\n'
+        want = [ln.strip() for ln in lines if ln.strip()]
+        pos = ok = 0
+        for ln in want:
+            i = text.find(ln, pos)
+            if i >= 0:
+                ok += 1
+                pos = i + len(ln)
+        print('%s: %d/%d lines' % (key, ok, len(want)))
+        if ok != len(want):
+            sys.exit(1)
+        out = root / m['path']
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding='utf-8', newline='\n')
+
+
+if __name__ == '__main__' and '--named-instruments' in sys.argv:
+    named_instruments(sys.argv[sys.argv.index('--named-instruments') + 1])
+elif __name__ == '__main__':
     main()
